@@ -73,6 +73,7 @@ A review of the current codebase (server controllers, schema, routes, client API
 6. **Onboarding.** Landing → sign up → add at least one native and one learning language → Browse. New users currently get empty states with no guidance.
 7. **Profile:** bio, interests, photo, "what I'm looking for".
 8. **Streak copy.** The README promises a low-pressure framing, but "day streak" is classic gamification. Consider weekly goals or "weeks with a session". Define what happens to a streak when a partnership ends.
+9. **Connections** have something deeper where you can find some way to meet in person to actually have a cafecito.
 
 ## 4. Frontend quality
 
