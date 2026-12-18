@@ -74,6 +74,7 @@ A review of the current codebase (server controllers, schema, routes, client API
 7. **Profile:** bio, interests, photo, "what I'm looking for".
 8. **Streak copy.** The README promises a low-pressure framing, but "day streak" is classic gamification. Consider weekly goals or "weeks with a session". Define what happens to a streak when a partnership ends.
 9. **Connections** have something deeper where you can find some way to meet in person to actually have a cafecito.
+10. **Design** as the project at the momemnt looks quite basic, making sure that there are enhancements in the look and feel of the app. 
 
 ## 4. Frontend quality
 
