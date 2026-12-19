@@ -5,6 +5,14 @@ import { users, languages, blocks, partnerships, sessions } from "../db/schema.j
 
 const db = drizzle(pool);
 
+// The only user fields an endpoint may send back. Email stays private.
+const publicUserFields = {
+  id: users.id,
+  name: users.name,
+  timezone: users.timezone,
+  joinedAt: users.joinedAt,
+};
+
 export async function createUser(req, res) {
   const { name, email, timezone } = req.body;
 
@@ -13,7 +21,10 @@ export async function createUser(req, res) {
   }
 
   try {
-    const [newUser] = await db.insert(users).values({ name, email, timezone }).returning();
+    const [newUser] = await db
+      .insert(users)
+      .values({ name, email, timezone })
+      .returning(publicUserFields);
     res.status(201).json(newUser);
   } catch (err) {
     if (err.cause?.code === "23505") {
@@ -29,7 +40,7 @@ export async function getUser(req, res) {
   const userId = parseInt(id);
 
   try {
-    const [user] = await db.select().from(users).where(eq(users.id, userId));
+    const [user] = await db.select(publicUserFields).from(users).where(eq(users.id, userId));
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
@@ -66,7 +77,7 @@ export async function updateUser(req, res) {
       .update(users)
       .set({ name, timezone })
       .where(eq(users.id, parseInt(id)))
-      .returning();
+      .returning(publicUserFields);
 
     if (!updatedUser) {
       return res.status(404).json({ error: "User not found" });
@@ -104,7 +115,7 @@ export async function browseUsers(req, res) {
         : learnerIds;
     }
 
-    let allUsers = await db.select().from(users);
+    let allUsers = await db.select(publicUserFields).from(users);
 
     if (currentUserId) {
       allUsers = allUsers.filter((u) => u.id !== parseInt(currentUserId));

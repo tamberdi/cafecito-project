@@ -167,7 +167,6 @@ function Profile() {
       ) : (
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-blue-600 mb-4">{user.name}</h1>
-          <p className="text-gray-600">{user.email}</p>
           <p className="text-gray-600">{user.timezone}</p>
           <p className="text-sm text-gray-400 mt-4">
             Member since {new Date(user.joinedAt).toLocaleDateString()}
