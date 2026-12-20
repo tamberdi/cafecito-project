@@ -1,32 +1,4 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { apiFetch } from "../api/client";
-import { useUser } from "../context/UserContext";
-
 function Landing() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [timezone, setTimezone] = useState("");
-  const [error, setError] = useState("");
-  const navigate = useNavigate();
-  const { setUserId } = useUser();
-
-  async function handleSubmit(e) {
-    e.preventDefault();
-    setError("");
-
-    try {
-      const user = await apiFetch("/users", {
-        method: "POST",
-        body: JSON.stringify({ name, email, timezone }),
-      });
-      setUserId(user.id);
-      navigate("/profile");
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
   return (
     <div className="max-w-md mx-auto mt-16 p-6 text-center">
       <h1 className="text-4xl font-bold text-blue-600 mb-2">Cafecito</h1>
@@ -52,33 +24,14 @@ function Landing() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4 text-left">
-        <input
-          type="text"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="border p-2 rounded"
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="border p-2 rounded"
-        />
-        <input
-          type="text"
-          placeholder="Timezone (e.g. America/Chicago)"
-          value={timezone}
-          onChange={(e) => setTimezone(e.target.value)}
-          className="border p-2 rounded"
-        />
-        {error && <p className="text-red-600 text-sm">{error}</p>}
-        <button type="submit" className="bg-blue-600 text-white p-2 rounded">
-          Sign Up
-        </button>
-      </form>
+      <div className="border rounded p-4 text-left">
+        <h2 className="font-medium mb-1">This is a demo</h2>
+        <p className="text-sm text-gray-600">
+          Cafecito is filled with sample users so you can explore it. Pick someone from the
+          “Demo as” menu in the top right, then try Browse, Dashboard and Profile.
+        </p>
+        <p className="text-sm text-gray-600 mt-2">Sign-up opens once real login is added.</p>
+      </div>
     </div>
   );
 }

@@ -14,6 +14,12 @@ const publicUserFields = {
 };
 
 export async function createUser(req, res) {
+  // Sign-up stays closed until real login exists.
+  // To test sign-up on your computer, add SIGNUPS_OPEN=true to server/.env.
+  if (process.env.SIGNUPS_OPEN !== "true") {
+    return res.status(403).json({ error: "Sign-up is closed while Cafecito is a demo." });
+  }
+
   const { name, email, timezone } = req.body;
 
   if (!name || !email) {
