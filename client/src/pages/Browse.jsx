@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../api/client";
+import { useUser } from "../context/UserContext";
 
 function Browse() {
+  const { userId } = useUser();
   const [learning, setLearning] = useState("");
   const [native, setNative] = useState("");
   const [partners, setPartners] = useState([]);
@@ -11,7 +13,7 @@ function Browse() {
 
   useEffect(() => {
     loadPartners();
-  }, []);
+  }, [userId]);
 
   function loadPartners() {
     setLoading(true);
@@ -20,6 +22,7 @@ function Browse() {
     const params = new URLSearchParams();
     if (learning) params.set("learning", learning);
     if (native) params.set("native", native);
+    if (userId) params.set("currentUserId", userId);
 
     apiFetch(`/users?${params.toString()}`)
       .then(setPartners)
