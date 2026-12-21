@@ -1,5 +1,5 @@
 import { drizzle } from "drizzle-orm/node-postgres";
-import { eq, or, and, desc } from "drizzle-orm";
+import { eq, or, and, desc, inArray } from "drizzle-orm";
 import pool from "../db/connection.js";
 import { partnerships, users, blocks, sessions } from "../db/schema.js";
 
@@ -99,7 +99,24 @@ export async function getUserPartnerships(req, res) {
       .from(partnerships)
       .where(or(eq(partnerships.userAId, id), eq(partnerships.userBId, id)));
 
-    res.json(result);
+    if (result.length === 0) {
+      return res.json([]);
+    }
+
+    // Look up the name of the other person in each partnership
+    const partnerIds = result.map((p) => (p.userAId === id ? p.userBId : p.userAId));
+    const partners = await db
+      .select({ id: users.id, name: users.name })
+      .from(users)
+      .where(inArray(users.id, partnerIds));
+
+    const withNames = result.map((p) => {
+      const partnerId = p.userAId === id ? p.userBId : p.userAId;
+      const partner = partners.find((u) => u.id === partnerId);
+      return { ...p, partnerId, partnerName: partner?.name };
+    });
+
+    res.json(withNames);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to fetch partnerships" });

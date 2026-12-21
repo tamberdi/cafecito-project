@@ -106,14 +106,13 @@ if (!userId) {
 
       <div className="flex flex-col gap-3">
         {partnerships.map((p) => {
-          const otherUserId = p.userAId === parseInt(userId) ? p.userBId : p.userAId;
           const isRecipient = p.userBId === parseInt(userId);
           const streak = streaks[p.id] ?? "...";
 
           return (
             <div key={p.id} className="border p-4 rounded flex justify-between items-start">
               <div>
-                <p className="font-medium">Partner: User #{otherUserId}</p>
+                <p className="font-medium">{p.partnerName}</p>
                 <p className="text-sm text-gray-500">Status: {p.status}</p>
 
                 {p.status === "pending" && isRecipient && (
