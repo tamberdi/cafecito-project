@@ -57,7 +57,7 @@ function Profile() {
       setUser(updated);
       setIsEditing(false);
     } catch (err) {
-      setError("Could not save changes.");
+      setError(err.message);
     } finally {
       setSaving(false);
     }

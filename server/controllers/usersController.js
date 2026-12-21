@@ -13,6 +13,18 @@ const publicUserFields = {
   joinedAt: users.joinedAt,
 };
 
+// True only for real timezone names, like "America/Mexico_City".
+// JavaScript's built-in Intl.DateTimeFormat throws an error for names it doesn't know.
+function isRealTimezone(timezone) {
+  if (typeof timezone !== "string") return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: timezone });
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
 export async function createUser(req, res) {
   // Sign-up stays closed until real login exists.
   // To test sign-up on your computer, add SIGNUPS_OPEN=true to server/.env.
@@ -24,6 +36,10 @@ export async function createUser(req, res) {
 
   if (!name || !email) {
     return res.status(422).json({ error: "Name and email are required" });
+  }
+
+  if (timezone !== undefined && !isRealTimezone(timezone)) {
+    return res.status(422).json({ error: "Timezone not recognized. Use a name like America/Mexico_City." });
   }
 
   try {
@@ -77,6 +93,10 @@ export async function getUser(req, res) {
 export async function updateUser(req, res) {
   const { id } = req.params;
   const { name, timezone } = req.body;
+
+  if (timezone !== undefined && !isRealTimezone(timezone)) {
+    return res.status(422).json({ error: "Timezone not recognized. Use a name like America/Mexico_City." });
+  }
 
   try {
     const [updatedUser] = await db
