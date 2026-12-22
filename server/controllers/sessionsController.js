@@ -2,8 +2,21 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { eq } from "drizzle-orm";
 import pool from "../db/connection.js";
 import { sessions, partnerships } from "../db/schema.js";
+import { isRealDate, latestDateOnEarth } from "../utils/dates.js";
 
 const db = drizzle(pool);
+
+// Returns what's wrong with a session date, or null if it's fine.
+// Dates written as YYYY-MM-DD sort like words in a dictionary, so ">" compares them correctly.
+function sessionDateProblem(sessionDate) {
+  if (!isRealDate(sessionDate)) {
+    return "Use a real date, like 2026-12-20.";
+  }
+  if (sessionDate > latestDateOnEarth()) {
+    return "Session date can't be in the future.";
+  }
+  return null;
+}
 
 export async function getPartnershipSessions(req, res) {
   const { partnershipId } = req.params;
@@ -27,6 +40,11 @@ export async function createSession(req, res) {
     return res.status(422).json({ error: "partnershipId, sessionDate, and durationMinutes are required" });
   }
 
+  const dateProblem = sessionDateProblem(sessionDate);
+  if (dateProblem) {
+    return res.status(422).json({ error: dateProblem });
+  }
+
   if (durationMinutes <= 0 || durationMinutes > 480) {
     return res.status(422).json({ error: "Duration must be between 1 and 480 minutes" });
   }
@@ -46,6 +64,13 @@ export async function createSession(req, res) {
 export async function updateSession(req, res) {
   const { id } = req.params;
   const { sessionDate, durationMinutes, notes } = req.body;
+
+  if (sessionDate !== undefined) {
+    const dateProblem = sessionDateProblem(sessionDate);
+    if (dateProblem) {
+      return res.status(422).json({ error: dateProblem });
+    }
+  }
 
   if (durationMinutes !== undefined && (durationMinutes <= 0 || durationMinutes > 480)) {
     return res.status(422).json({ error: "Duration must be between 1 and 480 minutes" });

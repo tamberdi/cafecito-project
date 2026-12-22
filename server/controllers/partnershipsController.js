@@ -2,6 +2,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { eq, or, and, desc, inArray } from "drizzle-orm";
 import pool from "../db/connection.js";
 import { partnerships, users, blocks, sessions } from "../db/schema.js";
+import { isRealDate, toDayNumber, utcToday } from "../utils/dates.js";
 
 const db = drizzle(pool);
 
@@ -126,6 +127,13 @@ export async function getUserPartnerships(req, res) {
 export async function getPartnershipStreak(req, res) {
   const { id } = req.params;
 
+  // "Today" depends on where you are, so the dashboard sends the viewer's own date.
+  // If it's missing, or more than a day away from today in UTC, use today in UTC instead.
+  let today = req.query.today;
+  if (!isRealDate(today) || Math.abs(toDayNumber(today) - toDayNumber(utcToday())) > 1) {
+    today = utcToday();
+  }
+
   try {
     const partnershipSessions = await db
       .select({ sessionDate: sessions.sessionDate })
@@ -133,29 +141,18 @@ export async function getPartnershipStreak(req, res) {
       .where(eq(sessions.partnershipId, parseInt(id)))
       .orderBy(desc(sessions.sessionDate));
 
-    if (partnershipSessions.length === 0) {
-      return res.json({ streak: 0 });
-    }
+    // Each session date as a day number: newest first, once per day, nothing after today
+    const todayNumber = toDayNumber(today);
+    const days = [...new Set(partnershipSessions.map((s) => toDayNumber(s.sessionDate)))]
+      .filter((day) => day <= todayNumber);
 
-    // Get unique dates, most recent first
-    const uniqueDates = [...new Set(partnershipSessions.map((s) => s.sessionDate))];
-
+    // Count back from today. Each day must be the same day as, or the day before, the last one counted.
     let streak = 0;
-    let expectedDate = new Date();
-    expectedDate.setHours(0, 0, 0, 0);
-
-    for (const dateStr of uniqueDates) {
-      const sessionDate = new Date(dateStr);
-      sessionDate.setHours(0, 0, 0, 0);
-
-      const diffDays = Math.round((expectedDate - sessionDate) / (1000 * 60 * 60 * 24));
-
-      if (diffDays === 0 || diffDays === 1) {
-        streak++;
-        expectedDate = sessionDate;
-      } else if (diffDays > 1) {
-        break;
-      }
+    let expected = todayNumber;
+    for (const day of days) {
+      if (expected - day > 1) break;
+      streak++;
+      expected = day;
     }
 
     res.json({ streak });

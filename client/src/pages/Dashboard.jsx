@@ -3,6 +3,14 @@ import { apiFetch } from "../api/client";
 import { useUser } from "../context/UserContext";
 import { Link } from "react-router-dom";
 
+// Today's date on this device, as YYYY-MM-DD.
+function localToday() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
 function Dashboard() {
   const { userId } = useUser();
   const [partnerships, setPartnerships] = useState([]);
@@ -23,7 +31,7 @@ function Dashboard() {
 
   async function loadPartnerships() {
     try {
-      const data = await apiFetch(`/partnerships/user/${userId}`);
+      const data = await apiFetch(`/partnerships/${p.id}/streak?today=${localToday()}`)
       setPartnerships(data);
 
       const streakEntries = await Promise.all(
