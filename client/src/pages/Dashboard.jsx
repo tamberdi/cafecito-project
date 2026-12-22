@@ -29,14 +29,14 @@ function Dashboard() {
     loadPartnerships();
   }, [userId]);
 
-  async function loadPartnerships() {
+   async function loadPartnerships() {
     try {
-      const data = await apiFetch(`/partnerships/${p.id}/streak?today=${localToday()}`)
+      const data = await apiFetch(`/partnerships/user/${userId}`);
       setPartnerships(data);
 
       const streakEntries = await Promise.all(
         data.map(async (p) => {
-          const result = await apiFetch(`/partnerships/${p.id}/streak`);
+          const result = await apiFetch(`/partnerships/${p.id}/streak?today=${localToday()}`);
           return [p.id, result.streak];
         })
       );
