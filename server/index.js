@@ -9,6 +9,7 @@ import sessionsRouter from "./routes/sessions.js";
 import { sessions } from "./db/schema.js";
 import topicsRouter from "./routes/topics.js";
 import safetyRouter from "./routes/safety.js";
+import { keepDemoFresh } from "./db/keep-demo-fresh.js";
 
 dotenv.config();
 
@@ -43,3 +44,7 @@ app.get("/db-check", async (req, res) => {
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });
+
+// Keep the sample sessions recent: check now, then every 12 hours.
+keepDemoFresh();
+setInterval(keepDemoFresh, 12 * 60 * 60 * 1000);

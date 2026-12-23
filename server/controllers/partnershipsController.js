@@ -2,7 +2,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { eq, or, and, desc, inArray } from "drizzle-orm";
 import pool from "../db/connection.js";
 import { partnerships, users, blocks, sessions } from "../db/schema.js";
-import { isRealDate, toDayNumber, utcToday } from "../utils/dates.js";
+import { isRealDate, toDayNumber, toWeekNumber, utcToday } from "../utils/dates.js";
 
 const db = drizzle(pool);
 
@@ -141,18 +141,17 @@ export async function getPartnershipStreak(req, res) {
       .where(eq(sessions.partnershipId, parseInt(id)))
       .orderBy(desc(sessions.sessionDate));
 
-    // Each session date as a day number: newest first, once per day, nothing after today
-    const todayNumber = toDayNumber(today);
-    const days = [...new Set(partnershipSessions.map((s) => toDayNumber(s.sessionDate)))]
-      .filter((day) => day <= todayNumber);
+    // The week of each session: newest first, once per week, nothing after today
+    const pastDates = partnershipSessions.map((s) => s.sessionDate).filter((date) => date <= today);
+    const weeks = [...new Set(pastDates.map((date) => toWeekNumber(date)))];
 
-    // Count back from today. Each day must be the same day as, or the day before, the last one counted.
+    // Count back from this week. Each week must be the same as, or the week before, the last one counted.
     let streak = 0;
-    let expected = todayNumber;
-    for (const day of days) {
-      if (expected - day > 1) break;
+    let expected = toWeekNumber(today);
+    for (const week of weeks) {
+      if (expected - week > 1) break;
       streak++;
-      expected = day;
+      expected = week;
     }
 
     res.json({ streak });

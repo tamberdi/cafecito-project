@@ -164,7 +164,7 @@ if (!userId) {
               {p.status === "active" && (
                 <div className="text-right">
                   <p className="text-xl font-bold">{streak}</p>
-                  <p className="text-xs text-gray-500">day streak</p>
+                  <p className="text-xs text-gray-500">{streak === 1 ? "week in a row" : "weeks in a row"}</p>
                 </div>
               )}
             </div>

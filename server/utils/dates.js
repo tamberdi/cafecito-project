@@ -24,3 +24,9 @@ export function utcToday() {
 export function latestDateOnEarth() {
   return new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
+
+// Which week a date is in, as a whole number. Weeks start on Monday.
+// The + 3 is there because day 0 (January 1, 1970) was a Thursday.
+export function toWeekNumber(value) {
+  return Math.floor((toDayNumber(value) + 3) / 7);
+}

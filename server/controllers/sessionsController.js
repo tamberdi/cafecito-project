@@ -1,5 +1,5 @@
 import { drizzle } from "drizzle-orm/node-postgres";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import pool from "../db/connection.js";
 import { sessions, partnerships } from "../db/schema.js";
 import { isRealDate, latestDateOnEarth } from "../utils/dates.js";
@@ -25,7 +25,8 @@ export async function getPartnershipSessions(req, res) {
     const result = await db
       .select()
       .from(sessions)
-      .where(eq(sessions.partnershipId, parseInt(partnershipId)));
+      .where(eq(sessions.partnershipId, parseInt(partnershipId)))
+      .orderBy(desc(sessions.sessionDate));
     res.json(result);
   } catch (err) {
     console.error(err);
