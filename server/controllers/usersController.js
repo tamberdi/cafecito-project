@@ -1,5 +1,5 @@
 import { drizzle } from "drizzle-orm/node-postgres";
-import { eq, and, ne, or, sql } from "drizzle-orm";
+import { eq, and, ne, or, sql, inArray } from "drizzle-orm";
 import pool from "../db/connection.js";
 import { users, languages, blocks, partnerships, sessions } from "../db/schema.js";
 
@@ -171,7 +171,23 @@ export async function browseUsers(req, res) {
       allUsers = allUsers.filter((u) => !blockedIds.has(u.id));
     }
 
-    res.json(allUsers);
+        if (allUsers.length === 0) {
+      return res.json([]);
+    }
+
+    // Look up everyone's languages in one query, then give each person their own
+    const allLanguages = await db
+      .select()
+      .from(languages)
+      .where(inArray(languages.userId, allUsers.map((u) => u.id)))
+      .orderBy(languages.id);
+
+    const withLanguages = allUsers.map((u) => ({
+      ...u,
+      languages: allLanguages.filter((l) => l.userId === u.id),
+    }));
+
+    res.json(withLanguages);
 
   } catch (err) {
     console.error(err);

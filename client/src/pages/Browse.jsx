@@ -3,6 +3,16 @@ import { Link } from "react-router-dom";
 import { apiFetch } from "../api/client";
 import { useUser } from "../context/UserContext";
 
+// Splits a person's languages into the ones they speak and the ones they're learning.
+// The "?? []" covers a server that doesn't send languages yet.
+function splitLanguages(person) {
+  const all = person.languages ?? [];
+  return {
+    speaks: all.filter((l) => l.isNative).map((l) => l.language),
+    isLearning: all.filter((l) => !l.isNative).map((l) => `${l.language} (${l.level})`),
+  };
+}
+
 function Browse() {
   const { userId } = useUser();
   const [learning, setLearning] = useState("");
@@ -67,19 +77,25 @@ function Browse() {
       )}
 
       <div className="flex flex-col gap-3">
-        {partners.map((partner) => (
-          <Link
-            key={partner.id}
-            to={`/partners/${partner.id}`}
-            className="border p-4 rounded flex justify-between items-center hover:bg-gray-50"
-          >
-            <div>
-              <p className="font-medium">{partner.name}</p>
-              <p className="text-sm text-gray-500">{partner.timezone}</p>
-            </div>
-            <span className="text-blue-600 text-sm">View →</span>
-          </Link>
-        ))}
+        {partners.map((partner) => {
+          const { speaks, isLearning } = splitLanguages(partner);
+
+          return (
+            <Link
+              key={partner.id}
+              to={`/partners/${partner.id}`}
+              className="border p-4 rounded flex justify-between items-center hover:bg-gray-50"
+            >
+              <div>
+                <p className="font-medium">{partner.name}</p>
+                {speaks.length > 0 && <p className="text-sm">Speaks {speaks.join(", ")}</p>}
+                {isLearning.length > 0 && <p className="text-sm">Learning {isLearning.join(", ")}</p>}
+                <p className="text-sm text-gray-500">{partner.timezone}</p>
+              </div>
+              <span className="text-blue-600 text-sm">View →</span>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );
