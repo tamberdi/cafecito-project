@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "../api/client";
 import { useUser } from "../context/UserContext";
+import TimezoneSelect from "../components/TimezoneSelect";
 
 const LEVELS = ["beginner", "intermediate", "advanced", "fluent"];
 
@@ -140,20 +141,17 @@ function Profile() {
     <div className="max-w-md mx-auto mt-16 p-6">
       {isEditing ? (
         <form onSubmit={handleSave} className="flex flex-col gap-4 mb-8">
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="border p-2 rounded"
-            placeholder="Name"
-          />
-          <input
-            type="text"
-            value={timezone}
-            onChange={(e) => setTimezone(e.target.value)}
-            className="border p-2 rounded"
-            placeholder="Timezone"
-          />
+          <div className="flex flex-col gap-1">
+            <label htmlFor="name" className="text-sm font-medium">Name</label>
+            <input
+              id="name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="border p-2 rounded"
+            />
+          </div>
+          <TimezoneSelect value={timezone} onChange={setTimezone} />
           {error && <p className="text-red-600 text-sm">{error}</p>}
           <div className="flex gap-2">
             <button type="submit" disabled={saving} className="bg-blue-600 text-white p-2 rounded flex-1">
