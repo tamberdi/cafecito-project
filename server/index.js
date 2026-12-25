@@ -10,6 +10,7 @@ import { sessions } from "./db/schema.js";
 import topicsRouter from "./routes/topics.js";
 import safetyRouter from "./routes/safety.js";
 import { keepDemoFresh } from "./db/keep-demo-fresh.js";
+import { startNightlyReset } from "./db/reset-demo.js";
 
 dotenv.config();
 
@@ -45,6 +46,12 @@ app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });
 
-// Keep the sample sessions recent: check now, then every 12 hours.
-keepDemoFresh();
-setInterval(keepDemoFresh, 12 * 60 * 60 * 1000);
+// Render sets RENDER to "true", so the first part only runs on the live demo.
+// It puts the sample data back to normal now and every night, until sign-up opens.
+// On your computer, only the sample dates move, so your own tests aren't wiped.
+if (process.env.RENDER === "true" && process.env.SIGNUPS_OPEN !== "true") {
+  startNightlyReset();
+} else {
+  keepDemoFresh();
+  setInterval(keepDemoFresh, 12 * 60 * 60 * 1000);
+}

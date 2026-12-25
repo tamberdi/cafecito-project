@@ -30,3 +30,8 @@ export function latestDateOnEarth() {
 export function toWeekNumber(value) {
   return Math.floor((toDayNumber(value) + 3) / 7);
 }
+
+// The date n days before today (in UTC), as YYYY-MM-DD.
+export function daysAgo(n) {
+  return new Date(Date.now() - n * MS_PER_DAY).toISOString().slice(0, 10);
+}

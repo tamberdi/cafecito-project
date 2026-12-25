@@ -30,7 +30,8 @@ function Landing() {
           Cafecito is filled with sample users so you can explore it. Pick someone from the
           “Demo as” menu in the top right, then try Browse, Dashboard and Profile.
         </p>
-        <p className="text-sm text-gray-600 mt-2">Sign-up opens once real login is added.</p>
+        <p className="text-sm text-gray-600 mt-2"> Change anything you like: the sample data resets every night. 
+          Sign-up opens once real login is added.</p>
       </div>
     </div>
   );
