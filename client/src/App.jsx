@@ -13,9 +13,6 @@ function App() {
   return (
     <UserProvider>
       <BrowserRouter>
-        <p className="bg-amber-50 text-amber-900 text-xs text-center py-1 px-2">
-          Demo with sample users. Sign-up opens once login is added.
-        </p>
         <DemoUserSwitcher />
         <Nav />
         <div className="pb-16 sm:pb-0">

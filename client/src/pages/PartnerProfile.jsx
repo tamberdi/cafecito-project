@@ -4,7 +4,7 @@ import { apiFetch } from "../api/client";
 import { useUser } from "../context/UserContext";
 
 const NEEDS_USER_MESSAGE =
-  "Pick a demo user from the “Demo as” menu (top right) first.";
+  "Pick a demo user from the “Demo as” menu (at the top of the page) first.";
 
 function PartnerProfile() {
   const { id } = useParams();
