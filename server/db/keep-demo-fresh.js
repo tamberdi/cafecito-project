@@ -7,7 +7,7 @@ import { toDayNumber, utcToday } from "../utils/dates.js";
 const db = drizzle(pool);
 
 // The two sample pairs: Reina & Ben, and Sofia & Marco.
-const DEMO_PARTNERSHIP_IDS = [1, 2];
+export const DEMO_PARTNERSHIP_IDS = [1, 2];
 
 // When a sample pair's newest session is more than a week old, move all of that
 // pair's sessions forward by whole weeks, so it lands within the last 7 days.

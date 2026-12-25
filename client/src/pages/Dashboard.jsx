@@ -16,6 +16,7 @@ function Dashboard() {
   const [partnerships, setPartnerships] = useState([]);
   const [streaks, setStreaks] = useState({});
   const [error, setError] = useState("");
+  const [statusError, setStatusError] = useState("");
 
   const [modalPartnershipId, setModalPartnershipId] = useState(null);
   const [sessionDate, setSessionDate] = useState("");
@@ -26,10 +27,11 @@ function Dashboard() {
 
   useEffect(() => {
     if (!userId) return;
+    setStatusError("");
     loadPartnerships();
   }, [userId]);
 
-   async function loadPartnerships() {
+  async function loadPartnerships() {
     try {
       const data = await apiFetch(`/partnerships/user/${userId}`);
       setPartnerships(data);
@@ -47,15 +49,17 @@ function Dashboard() {
   }
 
   async function updateStatus(id, status) {
+    setStatusError("");
     try {
       await apiFetch(`/partnerships/${id}`, {
         method: "PATCH",
         body: JSON.stringify({ status }),
       });
-      loadPartnerships();
     } catch (err) {
-      setError("Could not update partnership.");
+      setStatusError(err.message);
     }
+    // Reload either way, so each card shows the partnership's real status
+    loadPartnerships();
   }
 
   function openModal(partnershipId) {
@@ -109,6 +113,8 @@ if (!userId) {
   return (
     <div className="max-w-2xl mx-auto mt-16 p-6">
       <h1 className="text-3xl font-bold text-blue-600 mb-6">My Partnerships</h1>
+
+      {statusError && <p role="alert" className="text-red-600 mb-4">{statusError}</p>}
 
       {partnerships.length === 0 && <p className="text-gray-500">No partnerships yet.</p>}
 

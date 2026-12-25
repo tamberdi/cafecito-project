@@ -3,6 +3,7 @@ import { eq, or, and, desc, inArray } from "drizzle-orm";
 import pool from "../db/connection.js";
 import { partnerships, users, blocks, sessions } from "../db/schema.js";
 import { isRealDate, toDayNumber, toWeekNumber, utcToday } from "../utils/dates.js";
+import { DEMO_PARTNERSHIP_IDS } from "../db/keep-demo-fresh.js";
 
 const db = drizzle(pool);
 
@@ -64,6 +65,14 @@ export async function createPartnership(req, res) {
   }
 }
 
+// Where each status can go next. Declined and ended are final.
+const NEXT_STATUSES = {
+  pending: ["active", "declined"],
+  active: ["ended"],
+  declined: [],
+  ended: [],
+};
+
 export async function updatePartnershipStatus(req, res) {
   const { id } = req.params;
   const { status } = req.body;
@@ -74,15 +83,32 @@ export async function updatePartnershipStatus(req, res) {
   }
 
   try {
+    const [partnership] = await db
+      .select()
+      .from(partnerships)
+      .where(eq(partnerships.id, parseInt(id)));
+
+    if (!partnership) {
+      return res.status(404).json({ error: "Partnership not found" });
+    }
+
+    if (!NEXT_STATUSES[partnership.status].includes(status)) {
+      return res.status(422).json({
+        error: `This partnership is ${partnership.status}, so it can't be changed to ${status}.`,
+      });
+    }
+
+    // Ended is final, so don't let a visitor end the pairs the demo depends on
+    if (status === "ended" && DEMO_PARTNERSHIP_IDS.includes(partnership.id)) {
+      return res.status(403).json({ error: "This is a sample partnership, so it stays active in the demo." });
+    }
+
     const [updated] = await db
       .update(partnerships)
       .set({ status })
-      .where(eq(partnerships.id, parseInt(id)))
+      .where(eq(partnerships.id, partnership.id))
       .returning();
 
-    if (!updated) {
-      return res.status(404).json({ error: "Partnership not found" });
-    }
     res.json(updated);
   } catch (err) {
     console.error(err);
