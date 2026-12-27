@@ -6,7 +6,7 @@ Most partner-matching apps default to identity verification and gamified streaks
 
 I've spent over a decade teaching languages, and growing up in Mexico gave me a firsthand sense of what makes language learning feel accessible versus isolating. Cafecito is my attempt to build the tool I always wished existed.
 
-**[Live demo →](#)**
+**[Live demo →](https://cafecito-project.vercel.app)**
 **[Screenshot/GIF placeholder]**
 
 **Stack:** React, Express, PostgreSQL, Drizzle ORM
