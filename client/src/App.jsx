@@ -10,6 +10,16 @@ import Dashboard from './pages/Dashboard'
 import SessionHistory from './pages/SessionHistory'
 import Profile from './pages/Profile'
 
+// Each page with the title that shows in its browser tab
+const PAGES = [
+  { path: "/", title: "Cafecito | Language exchange with a friend", page: <Landing /> },
+  { path: "/browse", title: "Browse partners | Cafecito", page: <Browse /> },
+  { path: "/partners/:id", title: "Partner profile | Cafecito", page: <PartnerProfile /> },
+  { path: "/dashboard", title: "My partnerships | Cafecito", page: <Dashboard /> },
+  { path: "/sessions", title: "Session history | Cafecito", page: <SessionHistory /> },
+  { path: "/profile", title: "My profile | Cafecito", page: <Profile /> },
+];
+
 function App() {
   return (
     <UserProvider>
@@ -20,12 +30,9 @@ function App() {
           <Nav />
           <main className="flex-1">
             <Routes>
-              <Route path="/" element={<Landing />} />
-              <Route path="/browse" element={<Browse />} />
-              <Route path="/partners/:id" element={<PartnerProfile />} />
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/sessions" element={<SessionHistory />} />
-              <Route path="/profile" element={<Profile />} />
+              {PAGES.map(({ path, title, page }) => (
+                <Route key={path} path={path} element={<><title>{title}</title>{page}</>} />
+              ))}
             </Routes>
           </main>
           <Footer />
