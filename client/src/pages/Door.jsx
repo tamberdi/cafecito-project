@@ -76,7 +76,7 @@ function Door() {
         scene={scene}
         clock={clock}
         asleep={asleep}
-        className="col-start-1 row-start-1 h-[clamp(220px,100svh-425px,470px)] w-full lg:h-full lg:w-[94%] xl:w-[88%]"
+        className="col-start-1 row-start-1 h-[clamp(220px,100svh-425px,470px)] w-full lg:ml-[54%] lg:h-full lg:w-[40%] xl:w-[34%]"
       />
 
       <div className="contents lg:z-10 lg:col-start-1 lg:row-start-1 lg:flex lg:min-h-0 lg:w-[54%] lg:max-w-[790px] lg:flex-col lg:justify-end lg:gap-4 lg:pt-6 lg:pb-7 lg:pl-[4.6%]">
