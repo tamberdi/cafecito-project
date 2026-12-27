@@ -1,45 +1,30 @@
-import { Link, useLocation } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 
+const LINKS = [
+  { to: "/browse", label: "Street", pages: ["/browse", "/partners"] },
+  { to: "/dashboard", label: "My kitchen", pages: ["/dashboard", "/sessions"] },
+  { to: "/profile", label: "My house", pages: ["/profile"] },
+];
+
+// On phones it's a bar at the bottom. On bigger screens it's a street sign in the top corner.
 function Nav() {
-  const location = useLocation();
-
-  const links = [
-    { to: "/browse", label: "Browse", match: "/browse" },
-    { to: "/dashboard", label: "Dashboard", match: "/dashboard" },
-    { to: "/profile", label: "Profile", match: "/profile" },
-  ];
-
-  function isActive(match) {
-    return location.pathname.startsWith(match);
-  }
+  const { pathname } = useLocation();
 
   return (
-    <>
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around py-2 sm:hidden z-40">
-        {links.map((link) => (
-          <Link
-            key={link.to}
-            to={link.to}
-            className={`text-xs px-2 ${isActive(link.match) ? "text-blue-600 font-medium" : "text-gray-500"}`}
+    <nav className="fixed inset-x-0 bottom-0 z-40 flex h-16 justify-around bg-enamel text-white sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-5 sm:right-8 sm:h-18 sm:street-sign sm:px-8 sm:gap-2">
+      {LINKS.map(({ to, label, pages }) => {
+        const isHere = pages.some((page) => pathname.startsWith(page));
+        return (
+          <NavLink
+            key={to}
+            to={to}
+            className={`grid place-items-center px-3 text-[17px] sm:text-lg hover:underline focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-cream sm:focus-visible:outline-offset-0 ${isHere ? "font-bold text-mustard" : "font-medium"}`}
           >
-            {link.label}
-          </Link>
-        ))}
-      </nav>
-
-      <nav className="hidden sm:flex justify-center gap-6 py-4 border-b mb-6">
-        <Link to="/" className="font-bold text-blue-600">Cafecito</Link>
-        {links.map((link) => (
-          <Link
-            key={link.to}
-            to={link.to}
-            className={`text-sm ${isActive(link.match) ? "text-blue-600 font-medium" : "text-gray-500"}`}
-          >
-            {link.label}
-          </Link>
-        ))}
-      </nav>
-    </>
+            {label}
+          </NavLink>
+        );
+      })}
+    </nav>
   );
 }
 

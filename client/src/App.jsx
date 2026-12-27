@@ -4,7 +4,7 @@ import Nav from './components/Nav'
 import DemoUserSwitcher from './components/DemoUserSwitcher'
 import Footer from './components/Footer'
 import Landing from './pages/Landing'
-import Browse from './pages/Browse'
+import Street from './pages/Street'
 import PartnerProfile from './pages/PartnerProfile'
 import Dashboard from './pages/Dashboard'
 import SessionHistory from './pages/SessionHistory'
@@ -13,7 +13,7 @@ import Profile from './pages/Profile'
 // Each page with the title that shows in its browser tab
 const PAGES = [
   { path: "/", title: "Cafecito | Language exchange with a friend", page: <Landing /> },
-  { path: "/browse", title: "Browse partners | Cafecito", page: <Browse /> },
+  { path: "/browse", title: "The street | Cafecito", page: <Street /> },
   { path: "/partners/:id", title: "Partner profile | Cafecito", page: <PartnerProfile /> },
   { path: "/dashboard", title: "My partnerships | Cafecito", page: <Dashboard /> },
   { path: "/sessions", title: "Session history | Cafecito", page: <SessionHistory /> },
@@ -24,17 +24,20 @@ function App() {
   return (
     <UserProvider>
       <BrowserRouter>
-        {/* At least as tall as the screen, so the footer stays at the bottom of short pages */}
-        <div className="min-h-screen flex flex-col pb-10 sm:pb-0">
+        {/* At least as tall as the screen, and the footer fills any space left at the bottom */}
+        <div className="min-h-screen flex flex-col text-night pb-16 sm:pb-0">
           <DemoUserSwitcher />
-          <Nav />
-          <main className="flex-1">
-            <Routes>
-              {PAGES.map(({ path, title, page }) => (
-                <Route key={path} path={path} element={<><title>{title}</title>{page}</>} />
-              ))}
-            </Routes>
-          </main>
+          {/* "relative" lets the menu hang over the top corner of every page */}
+          <div className="relative">
+            <Nav />
+            <main>
+              <Routes>
+                {PAGES.map(({ path, title, page }) => (
+                  <Route key={path} path={path} element={<><title>{title}</title>{page}</>} />
+                ))}
+              </Routes>
+            </main>
+          </div>
           <Footer />
         </div>
       </BrowserRouter>

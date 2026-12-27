@@ -1,1 +1,64 @@
 @import "tailwindcss";
+
+/* Colors and fonts for Calle Cafecito. Each one becomes a class, like bg-mustard or font-sign. */
+@theme {
+  --font-sans: "Gabarito", system-ui, sans-serif;
+  --font-sign: "Ranchers", system-ui, sans-serif;
+
+  --color-night: #241033;
+  --color-plum: #3A1F52;
+  --color-lilac: #D9C5EE;
+  --color-cream: #FFF5E8;
+  --color-mustard: #FFC233;
+  --color-rosa: #E4007C;
+  --color-cobalt: #1B3FA0;
+  --color-enamel: #12307E;
+
+  /* For the loading message: only shows if the street takes more than a second */
+  --animate-late: late 0.3s 1s both;
+  @keyframes late {
+    from { opacity: 0; }
+  }
+}
+
+/* The sky behind each house, in flat bands */
+.sky-day { background: linear-gradient(#9ED8F5 33.3%, #C4E9FA 0 66.6%, #E3F6FD 0); }
+.sky-golden { background: linear-gradient(#FFD27A 25%, #FFC468 0 50%, #FFB25A 0 75%, #FF9F55 0); }
+.sky-dusk { background: linear-gradient(#6A3FA0 20%, #A84C9C 0 40%, #E5697F 0 60%, #FF9A6B 0 80%, #FFC07A 0); }
+.sky-night { background: linear-gradient(#0D1540 33.3%, #111B4C 0 66.6%, #17245C 0); }
+
+/* The curb, then the pavement with the text on it */
+.sidewalk {
+  color: var(--color-cream);
+  border-top: 12px solid #E9D9C4;
+  box-shadow: inset 0 8px #B49F88;
+}
+
+/* One bulb on the string lights, with its glow */
+.light {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 11px color-mix(in srgb, currentColor 20%, transparent);
+}
+
+/* A blue enamel street sign: the page title and the menu */
+@utility street-sign {
+  padding-block: 14px;
+  border-radius: 8px;
+  color: white;
+  background:
+    radial-gradient(circle, white 3px, transparent 3.5px) left 10px center / 8px 8px no-repeat,
+    radial-gradient(circle, white 3px, transparent 3.5px) right 10px center / 8px 8px no-repeat,
+    var(--color-enamel);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 4px solid white;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+}
