@@ -1,8 +1,10 @@
-import spanishBlock from "../assets/street/signs/spanish-block.svg";
-import spanishScript from "../assets/street/signs/spanish-script.svg";
-import italian from "../assets/street/signs/italian.svg";
-import japanese from "../assets/street/signs/japanese.svg";
-import english from "../assets/street/signs/english.svg";
+// Every drawing in the signs folder, so a new one only has to be saved there
+const files = import.meta.glob("../assets/street/signs/*.svg", { eager: true, query: "?url", import: "default" });
+
+// signArt("italian") is the sign, signArt("italian-knock") is the knock
+export function signArt(name) {
+  return files[`../assets/street/signs/${name}.svg`];
+}
 
 // The five houses on Calle Cafecito. Colors come straight from the Paper file.
 // "sign" is hand painted for one language. Any other language gets lettering in the same colors.
@@ -13,7 +15,7 @@ const HOUSES = [
     roof: 198, doorOn: "left", clockFrame: "#FFC233",
     glass: "#FFE39A", curtains: "#FFFFFF", shutters: "#D7192B",
     pots: [{ x: 36, pot: "#F2A31B", petals: "#D7192B" }, { x: 98, pot: "#FFFFFF", petals: "#FF6FB5" }],
-    sign: { language: "spanish", art: spanishScript }, letters: "#FFC233", shadow: "#D7192B",
+    sign: { language: "spanish", name: "spanish-script" }, letters: "#FFC233", shadow: "#D7192B",
   },
   {
     // Marco's: mustard, with a cat in the window
@@ -21,7 +23,8 @@ const HOUSES = [
     roof: 224, doorOn: "right", clockFrame: "#1B3FA0",
     glass: "#FFE39A", curtains: "#D7192B", shutters: "#1A7A43",
     pots: [], cat: true,
-    sign: { language: "italian", art: italian }, letters: "#1C5B36", shadow: "#FFF5E8",
+    doorstep: { pot: "#1B3FA0", petals: "#FFF5E8" },
+    sign: { language: "italian", name: "italian" }, letters: "#1C5B36", shadow: "#FFF5E8",
   },
   {
     // Yuki's: pine, with a plum door
@@ -29,7 +32,7 @@ const HOUSES = [
     roof: 198, doorOn: "left", clockFrame: "#1B3FA0",
     glass: "#FFE39A", curtains: "#C9A7E8", shutters: "#2C7F86",
     pots: [{ x: 40, pot: "#F2A31B", petals: "#C9A7E8" }],
-    sign: { language: "japanese", art: japanese }, letters: "#FFF5E8", shadow: "#7A2E57",
+    sign: { language: "japanese", name: "japanese" }, letters: "#FFF5E8", shadow: "#7A2E57",
   },
   {
     // Sofia's: rosa, with flowers all along the window
@@ -41,7 +44,7 @@ const HOUSES = [
       { x: 70, pot: "#17A8C4", petals: "#D7192B" },
       { x: 108, pot: "#FFC233", petals: "#FFFFFF" },
     ],
-    sign: { language: "spanish", art: spanishBlock }, letters: "#FFF5E8", shadow: "#1B3FA0",
+    sign: { language: "spanish", name: "spanish-block" }, letters: "#FFF5E8", shadow: "#1B3FA0",
   },
   {
     // Ben's: brick, with a mustard door
@@ -49,7 +52,7 @@ const HOUSES = [
     roof: 206, doorOn: "right", clockFrame: "#1B3FA0",
     glass: "#FFF1C4", curtains: "#17A8C4", shutters: "#7A1F2B",
     pots: [{ x: 36, pot: "#1B3FA0", petals: "#FFC233" }, { x: 98, pot: "#E4007C", petals: "#FFFFFF" }],
-    sign: { language: "english", art: english }, letters: "#FFF5E8", shadow: "#7A1F2B",
+    sign: { language: "english", name: "english" }, letters: "#FFF5E8", shadow: "#7A1F2B",
   },
 ];
 
@@ -58,7 +61,7 @@ export function houseFor(personId) {
   return HOUSES[(personId - 1) % HOUSES.length];
 }
 
-// What to paint on the wall, in two lines
+// What to letter on the wall, line by line, for languages without a hand-painted sign
 const PHRASES = {
   spanish: ["Se habla", "español"],
   italian: ["Si parla", "italiano"],
@@ -68,6 +71,9 @@ const PHRASES = {
   portuguese: ["Fala-se", "português"],
 };
 
-export function phraseFor(language) {
+export function phraseFor(language, message) {
+  if (message === "knock") return ["Knock,", "knock!"];
+  if (message === "open") return ["Come", "on in!"];
+  if (!language) return ["Hello,", "neighbor"];
   return PHRASES[language.toLowerCase()] ?? [language, "spoken here"];
 }

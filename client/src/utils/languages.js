@@ -6,14 +6,28 @@ export function splitLanguages(languages) {
   };
 }
 
-// True when two people can teach each other: each one speaks what the other is learning.
-export function areMatch(mine, theirs) {
+// What two people can teach each other. Each part is a language, or undefined if there isn't one.
+export function trade(mine, theirs) {
   const me = splitLanguages(mine);
   const them = splitLanguages(theirs);
-  return share(me.speaks, them.learning) && share(them.speaks, me.learning);
+  return {
+    iTeach: inBoth(me.speaks, them.learning),
+    theyTeach: inBoth(them.speaks, me.learning),
+  };
 }
 
-function share(listA, listB) {
+// A match is when both of you have something to teach
+export function areMatch(mine, theirs) {
+  const { iTeach, theyTeach } = trade(mine, theirs);
+  return Boolean(iTeach && theyTeach);
+}
+
+function inBoth(listA, listB) {
   const names = listB.map((l) => l.language.toLowerCase());
-  return listA.some((l) => names.includes(l.language.toLowerCase()));
+  return listA.find((l) => names.includes(l.language.toLowerCase()))?.language;
+}
+
+// ["Spanish", "Italian"] becomes "Spanish and Italian"
+export function listOf(words) {
+  return new Intl.ListFormat("en").format(words);
 }

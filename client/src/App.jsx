@@ -5,16 +5,19 @@ import DemoUserSwitcher from './components/DemoUserSwitcher'
 import Footer from './components/Footer'
 import Landing from './pages/Landing'
 import Street from './pages/Street'
-import PartnerProfile from './pages/PartnerProfile'
+import Door from './pages/Door'
+import Shutters from './pages/Shutters'
 import Dashboard from './pages/Dashboard'
 import SessionHistory from './pages/SessionHistory'
 import Profile from './pages/Profile'
 
-// Each page with the title that shows in its browser tab
+// Each page with the title that shows in its browser tab.
+// The door and the shutters set their own title, because the door's has the neighbor's name in it.
 const PAGES = [
   { path: "/", title: "Cafecito | Language exchange with a friend", page: <Landing /> },
   { path: "/browse", title: "The street | Cafecito", page: <Street /> },
-  { path: "/partners/:id", title: "Partner profile | Cafecito", page: <PartnerProfile /> },
+  { path: "/partners/:id", page: <Door /> },
+  { path: "/partners/:id/shutters", page: <Shutters /> },
   { path: "/dashboard", title: "My partnerships | Cafecito", page: <Dashboard /> },
   { path: "/sessions", title: "Session history | Cafecito", page: <SessionHistory /> },
   { path: "/profile", title: "My profile | Cafecito", page: <Profile /> },
@@ -33,7 +36,7 @@ function App() {
             <main>
               <Routes>
                 {PAGES.map(({ path, title, page }) => (
-                  <Route key={path} path={path} element={<><title>{title}</title>{page}</>} />
+                  <Route key={path} path={path} element={<>{title && <title>{title}</title>}{page}</>} />
                 ))}
               </Routes>
             </main>

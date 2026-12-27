@@ -1,45 +1,23 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { apiFetch } from "../api/client";
-import { useUser } from "../context/UserContext";
+import EmptyStreet from "../components/EmptyStreet";
 import House from "../components/House";
 import { houseFor } from "../data/houses";
-import { areMatch, splitLanguages } from "../utils/languages";
+import { areMatch, listOf, splitLanguages } from "../utils/languages";
 import { cityOf, clockIn, hourIn, isAsleep, skyAt } from "../utils/localTime";
+import { useNow } from "../utils/useNow";
+import { useStreet } from "../utils/useStreet";
 
 function Street() {
-  const { userId } = useUser();
   const now = useNow();
-  const [neighbors, setNeighbors] = useState(null); // null until they load
-  const [myLanguages, setMyLanguages] = useState([]);
-  const [error, setError] = useState("");
+  const { street, error } = useStreet();
   const [houseInView, setHouseInView] = useState(0); // for the dots on phones
 
-  useEffect(() => {
-    let changed = false; // true if you switch people or leave before the answer arrives
-
-    Promise.all([
-      apiFetch(userId ? `/users?currentUserId=${userId}` : "/users"),
-      userId ? apiFetch(`/languages/user/${userId}`) : [],
-    ])
-      .then(([people, languages]) => {
-        if (changed) return;
-        setNeighbors(people);
-        setMyLanguages(languages);
-        setError("");
-      })
-      .catch(() => {
-        if (!changed) setError("The street didn't load. Reload the page to try again.");
-      });
-
-    return () => { changed = true; };
-  }, [userId]);
-
   if (error) return <EmptyStreet role="alert">{error}</EmptyStreet>;
-  if (!neighbors) return <EmptyStreet role="status">The street is waking up. The first visit can take a minute.</EmptyStreet>;
+  if (!street) return <EmptyStreet role="status">The street is waking up. The first visit can take a minute.</EmptyStreet>;
 
   // Everything the page needs to know about each neighbor right now
-  const houses = neighbors.map((person) => {
+  const houses = street.neighbors.map((person) => {
     const hour = person.timezone ? hourIn(person.timezone, now) : 12;
     return {
       ...person,
@@ -47,7 +25,7 @@ function Street() {
       sky: skyAt(hour),
       asleep: isAsleep(hour),
       clock: person.timezone && clockIn(person.timezone, now),
-      match: areMatch(myLanguages, person.languages),
+      match: areMatch(street.myLanguages, person.languages),
     };
   });
   // Your best matches live closest. sort() keeps everyone else in order.
@@ -85,8 +63,9 @@ function Neighbor({ id, firstName, timezone, languages, sky, newSky, asleep, clo
   const { speaks, learning } = splitLanguages(languages);
 
   return (
-    <li className="flex flex-col shrink-0 grow basis-full sm:basis-[45%] lg:basis-60 snap-start">
-      <div className={`sky-${sky} overflow-hidden h-[clamp(320px,100svh-298px,600px)] sm:h-[clamp(520px,100svh-225px,770px)] sm:pt-34`}>
+    <li className="@container flex flex-col shrink-0 grow basis-full sm:basis-[45%] lg:basis-60 snap-start">
+      {/* As tall as the screen allows, but in a narrow column (100cqw is its width) never much taller than the house */}
+      <div className={`sky-${sky} overflow-hidden h-[clamp(320px,100svh-298px,600px)] sm:h-[min(clamp(520px,100svh-225px,770px),160cqw+200px)] sm:pt-34`}>
         <House look={houseFor(id)} language={speaks[0]?.language} clock={clock} sky={sky} newSky={newSky} asleep={asleep} />
       </div>
 
@@ -130,28 +109,6 @@ function Lights() {
   );
 }
 
-function EmptyStreet({ role, children }) {
-  return (
-    <div>
-      <h1 className="sr-only">Calle Cafecito</h1>
-      <div className="sky-night grid place-items-center h-[60svh] p-8 text-center text-balance">
-        <p role={role} className="animate-late font-sign text-4xl text-white">{children}</p>
-      </div>
-      <div className="sidewalk bg-night h-16" />
-    </div>
-  );
-}
-
-// The current time, checked every 15 seconds so the clocks stay right
-function useNow() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 15 * 1000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
-}
-
 // "Three neighbors are up. One is asleep."
 function whoIsUp(houses) {
   const numbers = ["Nobody", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
@@ -161,11 +118,6 @@ function whoIsUp(houses) {
 
   const first = up === 0 ? "Nobody is up." : `${say(up)} ${up === 1 ? "neighbor is" : "neighbors are"} up.`;
   return `${first} ${say(asleep)} ${asleep > 1 ? "are" : "is"} asleep.`;
-}
-
-// ["Spanish", "Italian"] becomes "Spanish and Italian"
-function listOf(words) {
-  return new Intl.ListFormat("en").format(words);
 }
 
 export default Street;
