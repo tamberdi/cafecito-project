@@ -58,6 +58,19 @@ npm run db:migrate
 npm run db:seed
 npm run dev
 ```
+## What AI wrote, and what I decided
+
+I use Claude, Anthropic's AI assistant, on this project. Here's who did what:
+
+| Part | Me | Claude |
+|---|---|---|
+| **First version** (July–August 2026): profiles, matching, requests, sessions, streaks, topics | Planned it and wrote most of the code | Helped when I was stuck |
+| **Fixes** (December 2026): private emails, weekly streaks, request rules, real timezones, nightly demo reset | Added each change, tested it as different sample users, checked it online | Wrote the code |
+| **La calle redesign** (in progress on the `la-calle` branch) | Chose it from four directions, directed the design, test each page | Drew the design and writes the code |
+
+**My decisions:** profile transparency instead of ID checks, a coffee break instead of drills, and a streak for each partnership instead of one overall count.
+
+**AI gets things wrong, too.** In December, one of Claude's steps broke the live dashboard. The fix went in nine minutes later, and since then I open the real page after every change.
 
 ## Future Directions, in full
 
