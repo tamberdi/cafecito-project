@@ -7,6 +7,7 @@ import Landing from './pages/Landing'
 import Street from './pages/Street'
 import Door from './pages/Door'
 import Shutters from './pages/Shutters'
+import Signpost from './pages/Signpost'
 import Dashboard from './pages/Dashboard'
 import SessionHistory from './pages/SessionHistory'
 import Profile from './pages/Profile'
@@ -16,6 +17,7 @@ import Profile from './pages/Profile'
 const PAGES = [
   { path: "/", title: "Cafecito | Language exchange with a friend", page: <Landing /> },
   { path: "/browse", title: "The street | Cafecito", page: <Street /> },
+    { path: "/signpost", title: "The signpost | Cafecito", page: <Signpost /> },
   { path: "/partners/:id", page: <Door /> },
   { path: "/partners/:id/shutters", page: <Shutters /> },
   { path: "/dashboard", title: "My partnerships | Cafecito", page: <Dashboard /> },

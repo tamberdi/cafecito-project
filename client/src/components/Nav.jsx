@@ -1,7 +1,7 @@
 import { NavLink, useLocation } from "react-router-dom";
 
 const LINKS = [
-  { to: "/browse", label: "Street", pages: ["/browse", "/partners"] },
+  { to: "/browse", label: "Street", pages: ["/browse", "/partners", "/signpost"] },
   { to: "/dashboard", label: "My kitchen", pages: ["/dashboard", "/sessions"] },
   { to: "/profile", label: "My house", pages: ["/profile"] },
 ];
