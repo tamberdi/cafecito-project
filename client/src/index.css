@@ -72,6 +72,15 @@
   }
 }
 
+/* The arrows on the signpost. clip-path cuts a box into a shape, corner by corner.
+   1em is the size of the letters, so the point grows with them. */
+@utility arrow-left {
+  clip-path: polygon(1em 0, 100% 0, 100% 100%, 1em 100%, 0 50%);
+}
+@utility arrow-right {
+  clip-path: polygon(0 0, calc(100% - 1em) 0, 100% 50%, calc(100% - 1em) 100%, 0 100%);
+}
+
 /* A white enamel plaque with four screws, for the text next to a door or window */
 @utility plaque {
   padding: 16px 20px 20px;
