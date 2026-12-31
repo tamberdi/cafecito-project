@@ -32,11 +32,26 @@ function Street() {
   houses.sort((a, b) => b.match - a.match);
 
   return (
-    <div className="relative">
-      <header className="max-sm:sr-only sm:absolute sm:top-5 sm:left-8 sm:z-10 sm:street-sign sm:px-6">
+        <div className="relative flex flex-col bg-night">
+      <header className="max-md:sr-only md:absolute md:top-5 md:left-8 md:z-10 md:street-sign md:px-6">
         <h1 className="font-sign text-[42px] leading-[45px]">Calle Cafecito</h1>
         <p className="font-medium">{whoIsUp(houses)}</p>
       </header>
+
+      {/* Next to the sign on big screens, below the houses on small ones */}
+      <Link
+        to="/signpost"
+        className="group order-last mx-auto mb-4 drop-shadow-[5px_6px_0_#24103340] sm:mt-4
+          lg:absolute lg:top-[26px] lg:left-[390px] lg:z-10 lg:m-0
+          focus-visible:ring-3 focus-visible:ring-cream focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-night"
+      >
+        <span
+          className="arrow-right flex h-13 items-center bg-mustard pr-[calc(var(--point)+8px)] pl-5 text-lg font-bold
+            [--point:26px] group-hover:bg-cream lg:h-21 lg:[--point:42px]"
+        >
+          Choose a language
+        </span>
+      </Link>
 
       <ul
         role="list"
@@ -65,7 +80,7 @@ function Neighbor({ id, firstName, timezone, languages, sky, newSky, asleep, clo
   return (
     <li className="@container flex flex-col shrink-0 grow basis-full sm:basis-[45%] lg:basis-60 snap-start">
       {/* As tall as the screen allows, but in a narrow column (100cqw is its width) never much taller than the house */}
-      <div className={`sky-${sky} overflow-hidden h-[clamp(320px,100svh-298px,600px)] sm:h-[min(clamp(520px,100svh-225px,770px),160cqw+200px)] sm:pt-34`}>
+      <div className={`sky-${sky} overflow-hidden h-[clamp(320px,100svh-366px,600px)] sm:h-[min(clamp(520px,100svh-225px,770px),160cqw+200px)] sm:pt-34`}>
         <House look={houseFor(id)} language={speaks[0]?.language} clock={clock} sky={sky} newSky={newSky} asleep={asleep} />
       </div>
 
